@@ -3,7 +3,7 @@ import { registerHooks } from "node:module"
 import test from "node:test"
 import { parseLimits } from "../gui/limits.ts"
 
-// Desktop разрешает локальные импорты без расширения.
+// Match Desktop's support for extensionless local imports.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
     return next(["./runtime", "./limits"].includes(specifier) ? `${specifier}.ts` : specifier, context)
@@ -22,7 +22,7 @@ const snapshot = {
 const selected = parseLimits(snapshot, now).resets.items[0]
 const confirmation = { selected, idempotencyKey: "test-attempt", active: () => true, deadline: now + 60000 }
 
-// Только имитация stdin/stdout. Запуск внешних программ не требуется.
+// Simulate stdin and stdout without starting any external process.
 function fake(data = snapshot, outcome = "reset") {
   const messages = []
   function Spawn({ stdin }) {
@@ -49,13 +49,13 @@ function fake(data = snapshot, outcome = "reset") {
 }
 
 const reads = ["initialize", "initialized", "account/rateLimits/read"]
-test("обновление лимитов выполняет только чтение при наличии сброса", async () => {
+test("refreshing limits is read-only even when a reset is available", async () => {
   const p = fake()
   assert.equal((await readLimits(p)).resets.count, 1)
   assert.deepEqual(p.messages.map(m => m.method), reads)
 })
 
-test("смена аккаунта, отмена, истечение, отсутствие или замена выбранного сброса исключают списание", async () => {
+test("account changes, cancellation, expiry, or a missing or replaced reset prevent redemption", async () => {
   for (const [data, change] of [
     [{ ...snapshot, accountId: "other" }, {}],
     [snapshot, { active: () => false }],
@@ -71,7 +71,7 @@ test("смена аккаунта, отмена, истечение, отсут�
   }
 })
 
-test("одно подтверждение отправляет только выбранный id один раз, даже при повторе ответа или таймауте", async () => {
+test("one confirmation sends the selected ID once despite duplicate replies or timeouts", async () => {
   for (const outcome of ["reset", "alreadyRedeemed", "nothingToReset", "noCredit", "timeout", "unexpected"]) {
     const p = fake(snapshot, outcome)
     assert.equal(await useConfirmedReset(p, confirmation), ["timeout", "unexpected"].includes(outcome) ? "unknown" : outcome)

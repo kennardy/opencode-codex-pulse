@@ -10,7 +10,7 @@ function credits(availableCount, credits) {
   return parseLimits({ rateLimits: { primary: week }, rateLimitResetCredits: { availableCount, credits } }, now).resets
 }
 
-test("ручные сбросы: только доступные, по сроку, без идентификаторов и без автоматического сброса", () => {
+test("available banked resets are sorted by expiry and require an account for selection", () => {
   const one = { status: "available", id: "unused", title: "Full reset", expiresAt: now / 1000 + 10 }
   const resets = credits(2, [{ ...one, expiresAt: null }, { ...one, status: "redeemed" },
     { ...one, status: "redeeming" }, one])
@@ -21,21 +21,21 @@ test("ручные сбросы: только доступные, по срок�
   assert.equal(availableResets(credits(1, [one]), now + 10000).count, 0)
 })
 
-test("счётчик учитывает сокращённый ответ и отсутствие подробностей", () => {
+test("the badge handles partial or missing reset details", () => {
   assert.deepEqual(availableResets(credits(2, null), now), { count: 2, items: [] })
   assert.equal(availableResets(credits(3, [{ status: "available", expiresAt: null }]), now).count, 3)
   assert.deepEqual(credits(0, []), { count: 0, items: [] })
   assert.equal(credits(-1, []), undefined)
 })
 
-test("неделя может быть единственным основным периодом; секунды переводятся в мс", () => {
+test("a weekly limit can stand alone and Unix timestamps convert to milliseconds", () => {
   const result = parseLimits({ rateLimits: { planType: "prolite", primary: week, secondary: null } }, now)
   assert.deepEqual(result, { plan: "Pro Lite", periods: [{ minutes: 10080, left: 18, reset: now + 3000000 }] })
   assert.equal(duration(result.periods[0].minutes), "Неделя")
   assert.equal(nextDelay(result.periods, now), 300000)
 })
 
-test("индикатор выбирает меньший остаток Codex, обновляется после ближайшего сброса", () => {
+test("the card shows the lowest remaining percentage and refreshes after the nearest reset", () => {
   const result = parseLimits({
     rateLimits: { limitId: "other", primary: { usedPercent: 99 } },
     rateLimitsByLimitId: { codex: { primary: week, secondary: short } },
@@ -45,7 +45,7 @@ test("индикатор выбирает меньший остаток Codex, �
   assert.equal(nextDelay(result.periods, now), 61000)
 })
 
-test("просроченный или некорректный ответ не превращается в доступный лимит", () => {
+test("expired and invalid responses never count as available usage", () => {
   for (const primary of [null, {}, { usedPercent: "5" }, { usedPercent: -1 }, { usedPercent: 101 }, { ...week, resetsAt: 1 }]) {
     assert.equal(parseLimits({ rateLimits: { primary } }, now), undefined)
   }
@@ -53,7 +53,7 @@ test("просроченный или некорректный ответ не �
   assert.equal(parseLimits({ rateLimits: { primary: { usedPercent: 100 } } }, now).periods[0].left, 0)
 })
 
-test("предупреждение строго ниже 10%, с одним ключом до сброса", () => {
+test("warnings trigger strictly below 10% and share a key until reset", () => {
   const p = { left: 9, reset: now + 60000, minutes: 300 }
   assert.equal(warningKey({ ...p, left: 10 }), "")
   assert.ok(warningKey(p))

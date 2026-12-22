@@ -4,7 +4,7 @@ version = "1.0.0"
 contract = "1.23"
 entry = "init.ts"
 app = "app.ts"
-description = "Лимиты OpenAI и ручные сбросы через Codex CLI. Для использования сброса нужно отдельное подтверждение."
+description = "Track usage limits and banked resets through Codex CLI. Using a reset requires explicit confirmation."
 capabilities = ["process"]
 os = ["macos"]
 

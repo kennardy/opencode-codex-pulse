@@ -2,7 +2,7 @@
   "name": "codex-pulse",
   "version": "1.0.0",
   "private": true,
-  "description": "Лимиты Codex, время обновления и ручные сбросы в OpenCode Desktop для macOS.",
+  "description": "Track Codex usage limits, reset times, and banked resets in the OpenCode Desktop sidebar on macOS.",
   "license": "MIT",
   "repository": "github:kennardy/opencode-codex-pulse",
   "type": "module",

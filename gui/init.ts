@@ -59,7 +59,7 @@ export default plugin.defineWindow(ctx => {
           ? `${label}\n${exactTime(remaining, ru)}\n${t("scheduled", { date: date(period.reset) })}` : error ? t(error) : `${label} · ${summary}`
         const level = tone(period?.left ?? 100)
         const ink = level === "danger" ? "status-danger" : level === "warning" ? "status-warning" : "icon-strong"
-        // Desktop присваивает корню слота свой key. Якорь должен быть вложенным.
+        // Desktop replaces the slot root key, so anchor the popover to a child.
         const trigger = ui.row({
           key, w: "full", h: cardHeight, shrink: false, radius: 10, px: 10, gap: 9, align: "center",
           fill: "bg-strong", border: "border-weak", borderWidth: 1,

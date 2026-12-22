@@ -38,7 +38,7 @@ export function exactTime(ms: number, ru = true) {
 const months = ["января", "февраля", "марта", "апреля", "мая", "июня",
   "июля", "августа", "сентября", "октября", "ноября", "декабря"]
 
-// Смещение берём на момент сброса: до него может поменяться летнее время.
+// Use the offset at reset time to account for daylight saving changes.
 export function localDate(reset: number, offsetSeconds: number, ru = true) {
   const date = new Date(reset + offsetSeconds * 1000)
   const time = [date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()]

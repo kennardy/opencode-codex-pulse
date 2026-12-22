@@ -19,7 +19,7 @@ export async function useConfirmedReset(process: ProcessService, confirmation: C
     const result = await request(process, confirmation)
     return typeof result === "string" ? result : "unknown"
   } catch {
-    // В том числе при таймауте после отправки. Повторять запрос автоматически нельзя.
+    // A timeout can occur after Codex accepts the request. Never retry automatically.
     return "unknown"
   }
 }
@@ -34,7 +34,7 @@ async function request(process: ProcessService, confirmation?: Confirmation): Pr
   let result: Limits | Outcome | undefined
   let error = "error.empty"
   let expected = 1
-  // Output выдаёт целые строки. stdin должен оставаться открытым до ответа.
+  // Output delivers complete lines. Keep stdin open until the response arrives.
   const stream = child.Output.Connect((source, line) => {
     if (source !== "stdout") return
     let response
@@ -50,7 +50,7 @@ async function request(process: ProcessService, confirmation?: Confirmation): Pr
       const limits = parseLimits(response.result, now)
       if (!confirmation) result = limits
       else {
-        // Повторная проверка в том же процессе Codex. Никогда не выбираем сброс автоматически.
+        // Recheck the selection in this Codex process. Never let Codex pick a reset.
         const { selected, idempotencyKey, deadline, active } = confirmation
         const creditId = selected.selection?.id
         if (!creditId || !idempotencyKey || !(now < deadline) || !stillAvailable(limits, selected, now) || !active()) {

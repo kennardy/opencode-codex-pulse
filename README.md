@@ -1,66 +1,75 @@
 # Codex Pulse
 
-Плагин для **OpenCode Desktop на macOS**. Внизу боковой панели видно, сколько лимита Codex осталось и когда он обновится. Если у вас есть ручные сбросы, на значке появится их количество.
+See how much Codex usage you have left and when your limits reset, right in the **OpenCode Desktop** sidebar on macOS.
 
 ```sh
 opencode plugin add github:kennardy/opencode-codex-pulse
 ```
 
-<p>
-  <img src="docs/light.png" width="49%" alt="Карточка лимита и список ручных сбросов в светлой теме на русском">
-  <img src="docs/dark.png" width="49%" alt="Карточка и подробности в тёмной теме на английском">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
+  <img src="docs/light.png" width="544" alt="Codex Pulse showing 63% of the weekly limit remaining, the next reset time, and one banked reset">
+</picture>
 
-## Установка
+## Installation
 
-1. Установите [OpenCode Desktop и CLI версии 2](https://opencode.ai/docs/) и [Codex CLI](https://developers.openai.com/codex/cli/). Войдите в Codex через ChatGPT с помощью `codex login`.
-2. Выполните команду выше. OpenCode добавит пакет в глобальную конфигурацию. Отдельный установщик не нужен.
-3. В Desktop откройте **Settings → Extensions → Plugins** и разрешите **Codex Pulse** запускать процессы. Откройте боковую панель.
+1. Install [OpenCode Desktop and the v2 CLI](https://opencode.ai/docs/) and [Codex CLI](https://developers.openai.com/codex/cli/). Run `codex login` and sign in with ChatGPT.
+2. Run the command above. OpenCode installs the plugin from GitHub and adds it to your global configuration.
+3. In OpenCode Desktop, open **Settings → Extensions → Plugins** and allow **Codex Pulse** to run local processes. The card appears at the bottom of the sidebar.
 
-Проверено на OpenCode 2.6.7 (GUI contract 1.23) и Codex CLI 0.178.0. Плагин использует язык интерфейса Desktop: русский или английский. Для других языков включается английский.
+Tested with OpenCode 2.6.7 (GUI contract 1.23) and Codex CLI 0.178.0. The interface follows your OpenCode language setting and supports English and Russian, with English as the fallback.
 
-Если `opencode --version` показывает 1.x или команда недоступна, можно вызвать CLI из установленного приложения:
+If `opencode --version` reports 1.x or your shell can't find `opencode`, use the CLI bundled with the macOS app:
 
 ```sh
 /Applications/OpenCode.app/Contents/Resources/opencode-cli plugin add github:kennardy/opencode-codex-pulse
 ```
 
-## Как читать карточку
+## Reading the card
 
-- **Процент** показывает остаток. Если у аккаунта несколько лимитов, на карточке виден наименьший остаток. При значении ниже 10% плагин показывает предупреждение.
-- **Наведите курсор**, чтобы увидеть обратный отсчёт до секунды и местное время следующего обновления.
-- **Нажмите на карточку**, чтобы посмотреть все доступные периоды, тариф и ручные сбросы. Данные обновляются каждые пять минут и после окончания периода. Кнопка со стрелкой запрашивает свежие данные.
+- **The ring and percentage** show your remaining usage. If you have multiple limits, the card shows the lowest remaining percentage. You'll see a warning when it drops below 10%.
+- **Hover** for a countdown in seconds and the exact reset time in your time zone.
+- **Click** to see your plan, all usage windows, and any banked resets. The badge on the icon shows how many resets you have.
 
-## Ручные сбросы
+Codex Pulse refreshes every five minutes and when a usage window resets. Click the refresh icon to check sooner.
 
-Кнопка **«Использовать сброс…»** открывает окно с названием и сроком действия выбранного сброса. По умолчанию выбрана отмена. Только нажатие **«Использовать 1 сброс»** разрешает списание. Подтверждение действует одну минуту. Вернуть потраченный сброс нельзя.
+## Banked resets
 
-<img src="docs/reset.gif" width="514" alt="Демонстрация на вымышленных данных: подтверждение и анимация успешного сброса">
+A banked reset lets you restore eligible limits before the next scheduled reset. [OpenAI determines eligibility and expiration](https://help.openai.com/en/articles/20001498-how-banked-resets-work-in-codex).
 
-Перед отправкой плагин повторно проверяет аккаунт и выбранный сброс. Если Codex вернул только количество, кнопки использования не будет. Возможность применить сброс определяет Codex. [Условия OpenAI](https://help.openai.com/en/articles/20001498-how-banked-resets-work-in-codex).
+Click **Use reset…** to review the selected reset and its expiration date. **Cancel** has focus by default. The dialog expires after one minute. Only **Use 1 reset** authorizes the request, and **you can't undo it**.
 
-Если результат неизвестен, проверьте историю использования в Codex. Плагин не повторяет запрос автоматически. На скриншотах и в GIF использованы вымышленные данные.
+<img src="docs/reset.gif" width="514" alt="A sample confirmation dialog followed by a green checkmark when Codex confirms the reset">
 
-## Доступ и данные
+Codex Pulse checks the account and selected reset again before submitting. If Codex provides only a count, the plugin hides the button. If the outcome is unclear, check your usage history in Codex. The plugin never retries a reset automatically.
 
-Плагин запрашивает разрешение `process` для запуска локального `codex app-server --stdio` через `/bin/zsh -f`. Он ищет Codex в `PATH`, стандартных каталогах Homebrew, `~/.local/bin`, `~/.codex/bin`, `~/.nvm/versions/node` и приложении Codex. Если данные недоступны, проверьте `codex --version` и `codex login status`.
+All screenshots and animations use simulated data.
 
-Запросы к OpenAI выполняет Codex CLI. Отдельный API-ключ плагину не нужен. Данные лимитов и идентификаторы сбросов хранятся в памяти. Между запусками сохраняется только ключ последнего предупреждения о низком остатке.
+## Permissions and privacy
 
-## Обновление и удаление
+Codex Pulse requests the `process` permission to run `codex app-server --stdio` through `/bin/zsh -f`. Codex CLI handles communication with OpenAI using your existing sign-in. You don't need a separate API key.
+
+The plugin keeps usage data and reset IDs in memory. It saves only a key for the last low-usage warning to avoid duplicate alerts.
+
+If the card shows **Unavailable**, check `codex --version` and `codex login status`. The plugin looks for Codex in `PATH`, the standard Homebrew directories, `~/.local/bin`, `~/.codex/bin`, `~/.nvm/versions/node`, and the Codex app bundle.
+
+## Update
 
 ```sh
 opencode plugin update github:kennardy/opencode-codex-pulse
 ```
 
+## Uninstall
+
 ```sh
 opencode plugin remove github:kennardy/opencode-codex-pulse
 ```
 
-## Разработка
+## Development
 
-Для `npm test` нужен Node.js 22.15+ с поддержкой `node:module.registerHooks`. Тесты используют имитацию протокола Codex и не обращаются к аккаунту. Для `npm run typecheck` нужны `tsc` в `PATH` и типы из `/Applications/OpenCode.app`.
+- `npm test` requires Node.js 22.15+ with `node:module.registerHooks`. The tests simulate the Codex protocol and never access your account.
+- `npm run typecheck` requires `tsc` on your `PATH` and the plugin types bundled with `/Applications/OpenCode.app`.
 
-## Лицензия
+## License
 
-[MIT](LICENSE). Независимый проект. Названия и логотипы OpenAI, Codex и OpenCode принадлежат их владельцам. Лицензия на код не предоставляет прав на товарные знаки.
+[MIT](LICENSE). Codex Pulse is an independent project. The OpenAI, Codex, and OpenCode names and logos belong to their respective owners. The license covers the code and grants no trademark rights.

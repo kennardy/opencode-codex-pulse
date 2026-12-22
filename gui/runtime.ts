@@ -1,5 +1,5 @@
-// Finder не всегда передаёт PATH из терминала. Запускаем только фиксированную
-// команду, без профиля оболочки и без подстановки данных из проекта или RPC.
+// Finder may omit directories from the shell's PATH. Use a fixed command
+// that skips shell profiles and never interpolates project or RPC data.
 export const runtime = {
   program: "/bin/zsh",
   args: ["-f", "-c", `

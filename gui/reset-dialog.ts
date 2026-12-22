@@ -6,7 +6,7 @@ export function resetTitle(i18n: I18nService, item: Reset) {
   return item.title === "Full reset" ? i18n.T("fullReset") : item.title || i18n.T("credit")
 }
 
-// Сначала замыкается кольцо, затем прорисовывается галочка.
+// Complete the ring, then draw the checkmark.
 function successMark(t: number) {
   const arc = 1 - (1 - Math.min(1, t / 0.64)) ** 3
   const a = Math.min(1, Math.max(0, (t - 0.4) / 0.21))

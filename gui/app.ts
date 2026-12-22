@@ -2,10 +2,10 @@ import plugin from "@opencode/plugin"
 import { readLimits } from "./codex"
 import { duration, nextDelay, percent, warningKey, type State } from "./limits"
 
-// Один запрос на все окна, включая ручное обновление.
+// All windows share one request, including manual refreshes.
 export default plugin.defineApp(ctx => {
   const { Store, Process, Toast, I18n } = ctx.services
-  // Сведения о выбранном аккаунте и сбросах нужны только в текущем процессе.
+  // Keep account and reset details in memory for the lifetime of this process.
   const state = Store.Memory<State>("live-limits", { loading: true })
   const warned = Store.Value<string>("warned", "")
   let busy = false

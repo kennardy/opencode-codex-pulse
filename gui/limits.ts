@@ -9,7 +9,7 @@ const plans: Record<string, string> = {
   enterprise: "Enterprise", edu: "Edu", team: "Team", go: "Go",
 }
 
-// При неполном ответе можно показать количество без возможности потратить сброс.
+// A partial response can supply a count without enough data to redeem a reset.
 function parseResets(summary: any, account: unknown): Resets | undefined {
   if (!Number.isSafeInteger(summary?.availableCount) || summary.availableCount < 0) return
   const items: Reset[] = []

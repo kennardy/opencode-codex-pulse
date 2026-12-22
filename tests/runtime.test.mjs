@@ -6,7 +6,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { runtime } from "../gui/runtime.ts"
 
-test("запуск через PATH с пробелами игнорирует относительный путь к проекту", { skip: process.platform !== "darwin" }, () => {
+test("PATH lookup supports spaces and skips relative project paths", { skip: process.platform !== "darwin" }, () => {
   const home = mkdtempSync(join(tmpdir(), "pulse-"))
   try {
     const bin = join(home, "test bin")
